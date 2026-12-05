@@ -139,7 +139,8 @@ class FuckYouGoal(
 		if (player.isInvisible || mob.isInvisibleTo(player)) return false
 
 		val playerDirection = player.getViewVector(1f)
-		return playerDirection.dot(directionToPlayer) <= -PLAYER_VIEW_THRESHOLD && mob.sensing.hasLineOfSight(player)
+		return playerDirection.dot(directionToPlayer) <= -PLAYER_VIEW_THRESHOLD
+				&& mob.sensing.hasLineOfSight(player)
 	}
 
 	private fun spawnParticle(watchedPlayer: ServerPlayer, lifetime: Int) {
