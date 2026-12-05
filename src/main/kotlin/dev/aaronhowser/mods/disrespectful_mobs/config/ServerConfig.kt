@@ -14,7 +14,6 @@ class ServerConfig(
 
 	lateinit var particleLifetimeTicks: ModConfigSpec.IntValue
 	lateinit var particleSize: ModConfigSpec.DoubleValue
-	lateinit var particleHeightOffset: ModConfigSpec.DoubleValue
 
 	init {
 		glanceConfigs()
@@ -48,10 +47,6 @@ class ServerConfig(
 		particleSize = builder
 			.comment("Render size of the middle-finger particle.")
 			.defineInRange("particleSize", 0.25, 0.01, 16.0)
-
-		particleHeightOffset = builder
-			.comment("How far above the mob's bounding box to spawn the particle, in blocks.")
-			.defineInRange("particleHeightOffset", 0.25, 0.0, 16.0)
 	}
 
 	companion object {

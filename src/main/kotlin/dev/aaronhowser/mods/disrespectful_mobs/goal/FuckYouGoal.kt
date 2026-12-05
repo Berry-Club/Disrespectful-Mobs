@@ -115,9 +115,9 @@ class FuckYouGoal(
 
 	private fun canGlance(): Boolean =
 		mob.navigation.isDone &&
-			!mob.moveControl.hasWanted() &&
-			!mob.brain.hasMemoryValue(MemoryModuleType.WALK_TARGET) &&
-			!hasOtherTarget()
+				!mob.moveControl.hasWanted() &&
+				!mob.brain.hasMemoryValue(MemoryModuleType.WALK_TARGET) &&
+				!hasOtherTarget()
 
 	private fun hasOtherTarget(): Boolean {
 		return mob.target != null ||
@@ -142,25 +142,24 @@ class FuckYouGoal(
 
 	private fun spawnParticle(watchedPlayer: ServerPlayer, lifetime: Int) {
 		val level = mob.level() as? ServerLevel ?: return
-		val size = ServerConfig.CONFIG.particleSize.get().toFloat()
-		val height = mob.boundingBox.maxY + ServerConfig.CONFIG.particleHeightOffset.get()
 
+		val particleDirection = Vec3.directionFromRotation(15f, 20f)
+			.xRot(-mob.xRot.toDouble().toRadians().toFloat())
+			.yRot(-mob.yHeadRot.toDouble().toRadians().toFloat())
+
+		val particlePos = mob.eyePosition
+			.add(particleDirection.scale(1.5))
+
+		val size = ServerConfig.CONFIG.particleSize.get().toFloat()
 		val options = MiddleFingerParticleOptions(lifetime, size)
 
 		level.sendParticles(
-			options,
-			mob.x, height, mob.z,
-			1, 0.0, 0.0, 0.0, 0.0
+			watchedPlayer, options, true,
+			particlePos.x, particlePos.y, particlePos.z,
+			1,
+			0.0, 0.0, 0.0,
+			0.0
 		)
-
-		// The normal particle broadcast only reaches players within 32 blocks.
-		if (!watchedPlayer.blockPosition().closerToCenterThan(Vec3(mob.x, height, mob.z), 32.0)) {
-			level.sendParticles(
-				watchedPlayer, options, true,
-				mob.x, height, mob.z,
-				1, 0.0, 0.0, 0.0, 0.0
-			)
-		}
 	}
 
 	companion object {
