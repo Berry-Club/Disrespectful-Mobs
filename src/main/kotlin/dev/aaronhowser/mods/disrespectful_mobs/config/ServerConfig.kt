@@ -13,8 +13,6 @@ class ServerConfig(
 	lateinit var holdGazeTicks: ModConfigSpec.IntValue
 	lateinit var holdAfterParticleTicks: ModConfigSpec.IntValue
 	lateinit var lookAwayTicks: ModConfigSpec.IntValue
-	lateinit var detectionRange: ModConfigSpec.DoubleValue
-	lateinit var playerViewAngleDegrees: ModConfigSpec.DoubleValue
 
 	lateinit var particleLifetimeTicks: ModConfigSpec.IntValue
 	lateinit var particleSize: ModConfigSpec.DoubleValue
@@ -49,14 +47,6 @@ class ServerConfig(
 		lookAwayTicks = builder
 			.comment("Ticks allotted to turn back toward the mob's original direction.")
 			.defineInRange("lookAwayTicks", 4, 1, 1200)
-
-		detectionRange = builder
-			.comment("Maximum distance in blocks between a mob and a watching player.")
-			.defineInRange("detectionRange", 16.0, 1.0, 128.0)
-
-		playerViewAngleDegrees = builder
-			.comment("Maximum angle in degrees between the player's look direction and the mob.")
-			.defineInRange("playerViewAngleDegrees", 30.0, 1.0, 90.0)
 	}
 
 	private fun particleConfigs() {

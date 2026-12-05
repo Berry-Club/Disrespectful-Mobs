@@ -1,5 +1,6 @@
 package dev.aaronhowser.mods.disrespectful_mobs.goal
 
+import dev.aaronhowser.mods.aaron.misc.AaronExtensions.toRadians
 import dev.aaronhowser.mods.disrespectful_mobs.config.ServerConfig
 import dev.aaronhowser.mods.disrespectful_mobs.particle.MiddleFingerParticleOptions
 import net.minecraft.server.level.ServerLevel
@@ -39,12 +40,12 @@ class FuckYouGoal(
 		if (mob.lookControl.isLookingAtTarget || hasOtherTarget()) return false
 
 		val currentDirection = headDirection()
-		var closestDistanceSquared = detectionRangeSquared()
+		var closestDistanceSquared = DETECTION_RANGE_SQUARED
 		var closestPlayer: ServerPlayer? = null
 
 		for (candidate in level.players()) {
 			val distanceSquared = mob.distanceToSqr(candidate)
-			if (distanceSquared >= closestDistanceSquared) continue
+			if (distanceSquared > closestDistanceSquared) continue
 
 			val directionToPlayer = directionTo(candidate)
 			if (currentDirection.dot(directionToPlayer) >= FACING_THRESHOLD) continue
@@ -89,7 +90,7 @@ class FuckYouGoal(
 
 	private fun tickGlance(watchedPlayer: ServerPlayer): Boolean {
 		val directionToPlayer = directionTo(watchedPlayer)
-		if (mob.distanceToSqr(watchedPlayer) >= detectionRangeSquared()) return false
+		if (mob.distanceToSqr(watchedPlayer) > DETECTION_RANGE_SQUARED) return false
 		if (!canSeeEachOther(watchedPlayer, directionToPlayer)) return false
 
 		if (ticksAfterFlash == 0L) {
@@ -98,7 +99,7 @@ class FuckYouGoal(
 			if (tickHoldBeforeFlash(directionToPlayer)) return true
 
 			flashLifetime = ServerConfig.CONFIG.particleLifetimeTicks.get()
-			spawnParticle(flashLifetime)
+			spawnParticle(watchedPlayer, flashLifetime)
 		}
 
 		return tickHoldAfterFlash(directionToPlayer)
@@ -165,33 +166,41 @@ class FuckYouGoal(
 		)
 	}
 
-	private fun detectionRangeSquared(): Double {
-		val range = ServerConfig.CONFIG.detectionRange.get()
-		return range * range
-	}
-
 	private fun canSeeEachOther(player: ServerPlayer, directionToPlayer: Vec3): Boolean {
 		if (player.level() !== mob.level() || !player.isAlive || player.isSpectator) return false
 		if (player.isInvisible || mob.isInvisibleTo(player)) return false
 
 		val playerDirection = player.getViewVector(1f)
-		val viewThreshold = cos(Math.toRadians(ServerConfig.playerViewAngleDegrees.get()))
-		return playerDirection.dot(directionToPlayer) <= -viewThreshold && mob.sensing.hasLineOfSight(player)
+		return playerDirection.dot(directionToPlayer) <= -PLAYER_VIEW_THRESHOLD && mob.sensing.hasLineOfSight(player)
 	}
 
-	private fun spawnParticle(lifetime: Int) {
+	private fun spawnParticle(watchedPlayer: ServerPlayer, lifetime: Int) {
 		val level = mob.level() as? ServerLevel ?: return
 		val size = ServerConfig.CONFIG.particleSize.get().toFloat()
 		val height = mob.boundingBox.maxY + ServerConfig.CONFIG.particleHeightOffset.get()
 
+		val options = MiddleFingerParticleOptions(lifetime, size)
+
 		level.sendParticles(
-			MiddleFingerParticleOptions(lifetime, size),
+			options,
 			mob.x, height, mob.z,
 			1, 0.0, 0.0, 0.0, 0.0
 		)
+
+		// The normal particle broadcast only reaches players within 32 blocks.
+		if (!watchedPlayer.blockPosition().closerToCenterThan(Vec3(mob.x, height, mob.z), 32.0)) {
+			level.sendParticles(
+				watchedPlayer, options, true,
+				mob.x, height, mob.z,
+				1, 0.0, 0.0, 0.0, 0.0
+			)
+		}
 	}
 
 	companion object {
+		private const val DETECTION_RANGE = 50.0
+		private const val DETECTION_RANGE_SQUARED = DETECTION_RANGE * DETECTION_RANGE
+		private val PLAYER_VIEW_THRESHOLD = cos(70.0.toRadians())
 		private const val FACING_THRESHOLD = 0.966
 	}
 
