@@ -1,18 +1,19 @@
 package dev.aaronhowser.mods.disrespectful_mobs
 
+import dev.aaronhowser.mods.disrespectful_mobs.registry.ModParticleTypes
 import net.minecraft.resources.ResourceLocation
-import net.neoforged.fml.ModContainer
+import net.neoforged.bus.api.IEventBus
 import net.neoforged.fml.common.Mod
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
 
 @Mod(DisrespectfulMobs.MOD_ID)
 class DisrespectfulMobs(
-	modContainer: ModContainer
+	modEventBus: IEventBus
 ) {
 
 	init {
-
+		ModParticleTypes.PARTICLE_TYPE_REGISTRY.register(modEventBus)
 	}
 
 	companion object {
