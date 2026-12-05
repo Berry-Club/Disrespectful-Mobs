@@ -151,8 +151,8 @@ class FuckYouGoal(
 			config.particlePitchDegrees.get().toFloat(),
 			config.particleYawDegrees.get().toFloat()
 		)
-			.xRot(-mob.xRot.toDouble().toRadians().toFloat())
-			.yRot(-mob.yHeadRot.toDouble().toRadians().toFloat())
+			.xRot(-mob.xRot.toRadians().toFloat())
+			.yRot(-mob.yHeadRot.toRadians().toFloat())
 
 		val particlePos = mob.eyePosition
 			.add(particleDirection.scale(config.particleDistance.get()))
