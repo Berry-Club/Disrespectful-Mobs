@@ -17,7 +17,7 @@ class MiddleFingerParticle(
 ) : TextureSheetParticle(level, x, y, z) {
 
 	init {
-		lifetime = 12
+		lifetime = 3
 		hasPhysics = false
 		quadSize = 0.25f
 		pickSprite(sprites)
