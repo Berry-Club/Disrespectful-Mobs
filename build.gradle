@@ -31,10 +31,6 @@ neoForge {
 		disableRecompilation = ENV.CI == "true"
 	}
 
-	accessTransformers {
-		publish(project.file('src/main/resources/META-INF/accesstransformer.cfg'))
-	}
-
 	runs {
 		configureEach {
 			systemProperty 'forge.logging.markers', 'REGISTRIES'
@@ -209,7 +205,7 @@ java {
 
 publishMods {
 	file = jar.archiveFile
-	displayName = "Aaron ${project.minecraft_version} ${project.version}"
+	displayName = "Disrespectful Mobs ${project.minecraft_version} ${project.version}"
 	changelog = "https://github.com/Berry-Club/aaron-lib/blob/master/CHANGELOG.md#" + project.mod_version.toString().replace(".", "")
 	modLoaders.add("neoforge")
 
@@ -217,7 +213,7 @@ publishMods {
 			? BETA
 			: ENV.RELEASE_TYPE == "alpha" ? ALPHA : STABLE
 
-	if (ENV.CURSEFORGE_KEY) {
+	if (ENV.CURSEFORGE_KEY && project.curseforge_id) {
 		//noinspection GroovyAssignabilityCheck
 		curseforge {
 			accessToken = providers.environmentVariable("CURSEFORGE_KEY")
@@ -229,7 +225,7 @@ publishMods {
 		}
 	}
 
-	if (ENV.MODRINTH_TOKEN) {
+	if (ENV.MODRINTH_TOKEN && project.modrinth_id) {
 		//noinspection GroovyAssignabilityCheck
 		modrinth {
 			accessToken = providers.environmentVariable("MODRINTH_TOKEN")

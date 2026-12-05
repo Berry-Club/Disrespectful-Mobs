@@ -1,4 +1,4 @@
-package dev.aaronhowser.mods.aaron
+package dev.aaronhowser.mods.disrespectful_mobs
 
 import net.minecraft.resources.ResourceLocation
 import net.neoforged.fml.ModContainer
