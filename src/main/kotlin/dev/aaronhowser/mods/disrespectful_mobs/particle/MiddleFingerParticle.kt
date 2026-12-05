@@ -1,25 +1,21 @@
 package dev.aaronhowser.mods.disrespectful_mobs.particle
 
 import net.minecraft.client.multiplayer.ClientLevel
-import net.minecraft.client.particle.Particle
-import net.minecraft.client.particle.ParticleProvider
-import net.minecraft.client.particle.ParticleRenderType
-import net.minecraft.client.particle.SpriteSet
-import net.minecraft.client.particle.TextureSheetParticle
-import net.minecraft.core.particles.SimpleParticleType
+import net.minecraft.client.particle.*
 
 class MiddleFingerParticle(
 	level: ClientLevel,
 	x: Double,
 	y: Double,
 	z: Double,
-	sprites: SpriteSet
+	sprites: SpriteSet,
+	options: MiddleFingerParticleOptions
 ) : TextureSheetParticle(level, x, y, z) {
 
 	init {
-		lifetime = 3
+		lifetime = options.lifetime
 		hasPhysics = false
-		quadSize = 0.25f
+		quadSize = options.quadSize
 		pickSprite(sprites)
 	}
 
@@ -27,10 +23,10 @@ class MiddleFingerParticle(
 
 	class Provider(
 		private val sprites: SpriteSet
-	) : ParticleProvider<SimpleParticleType> {
+	) : ParticleProvider<MiddleFingerParticleOptions> {
 
 		override fun createParticle(
-			particleType: SimpleParticleType,
+			options: MiddleFingerParticleOptions,
 			level: ClientLevel,
 			x: Double,
 			y: Double,
@@ -39,9 +35,8 @@ class MiddleFingerParticle(
 			yVelocity: Double,
 			zVelocity: Double
 		): Particle {
-			return MiddleFingerParticle(level, x, y, z, sprites)
+			return MiddleFingerParticle(level, x, y, z, sprites, options)
 		}
-
 	}
 
 }
