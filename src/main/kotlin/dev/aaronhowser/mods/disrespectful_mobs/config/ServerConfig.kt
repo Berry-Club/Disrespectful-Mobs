@@ -15,9 +15,14 @@ class ServerConfig(
 	lateinit var particleLifetimeTicks: ModConfigSpec.IntValue
 	lateinit var particleSize: ModConfigSpec.DoubleValue
 
+	lateinit var particlePitchDegrees: ModConfigSpec.DoubleValue
+	lateinit var particleYawDegrees: ModConfigSpec.DoubleValue
+	lateinit var particleDistance: ModConfigSpec.DoubleValue
+
 	init {
 		glanceConfigs()
 		particleConfigs()
+		particlePositionConfigs()
 	}
 
 	private fun glanceConfigs() {
@@ -47,6 +52,24 @@ class ServerConfig(
 		particleSize = builder
 			.comment("Render size of the middle-finger particle.")
 			.defineInRange("particleSize", 0.25, 0.01, 16.0)
+	}
+
+	private fun particlePositionConfigs() {
+		builder.push("particlePosition")
+
+		particlePitchDegrees = builder
+			.comment("Pitch offset in degrees relative to the mob's head. Positive values rotate down.")
+			.defineInRange("pitchDegrees", 15.0, -180.0, 180.0)
+
+		particleYawDegrees = builder
+			.comment("Yaw offset in degrees relative to the mob's head. Positive values rotate toward the viewer's left when facing the mob.")
+			.defineInRange("yawDegrees", 20.0, -180.0, 180.0)
+
+		particleDistance = builder
+			.comment("Distance in blocks from the mob's eyes.")
+			.defineInRange("distance", 1.5, 0.0, Double.MAX_VALUE)
+
+		builder.pop()
 	}
 
 	companion object {

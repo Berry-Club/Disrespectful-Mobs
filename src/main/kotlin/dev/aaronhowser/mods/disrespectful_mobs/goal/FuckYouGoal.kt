@@ -143,14 +143,18 @@ class FuckYouGoal(
 	private fun spawnParticle(watchedPlayer: ServerPlayer, lifetime: Int) {
 		val level = mob.level() as? ServerLevel ?: return
 
-		val particleDirection = Vec3.directionFromRotation(15f, 20f)
+		val config = ServerConfig.CONFIG
+		val particleDirection = Vec3.directionFromRotation(
+			config.particlePitchDegrees.get().toFloat(),
+			config.particleYawDegrees.get().toFloat()
+		)
 			.xRot(-mob.xRot.toDouble().toRadians().toFloat())
 			.yRot(-mob.yHeadRot.toDouble().toRadians().toFloat())
 
 		val particlePos = mob.eyePosition
-			.add(particleDirection.scale(1.5))
+			.add(particleDirection.scale(config.particleDistance.get()))
 
-		val size = ServerConfig.CONFIG.particleSize.get().toFloat()
+		val size = config.particleSize.get().toFloat()
 		val options = MiddleFingerParticleOptions(lifetime, size)
 
 		level.sendParticles(
