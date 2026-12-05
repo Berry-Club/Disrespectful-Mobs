@@ -45,12 +45,13 @@ class FuckYouGoal(
 			val distanceSquared = mob.distanceToSqr(candidate)
 			if (distanceSquared > closestDistanceSquared) continue
 
+			if (!level.random.chance(ServerConfig.CONFIG.chance.get())) continue
+
 			val directionToPlayer = mob.eyePosition
 				.vectorTo(candidate.eyePosition)
 				.normalize()
 
 			if (currentDirection.dot(directionToPlayer) >= FACING_THRESHOLD) continue
-			if (!level.random.chance(ServerConfig.CONFIG.chance.get())) continue
 			if (!canSeeEachOther(candidate, directionToPlayer)) continue
 
 			closestDistanceSquared = distanceSquared
