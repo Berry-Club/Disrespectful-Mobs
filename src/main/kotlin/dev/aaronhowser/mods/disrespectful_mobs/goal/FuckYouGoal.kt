@@ -36,7 +36,6 @@ class FuckYouGoal(
 
 		if (mob.lookControl.isLookingAtTarget || !canGlance()) return false
 
-		val currentDirection = headDirection()
 		var closestDistanceSquared = DETECTION_RANGE_SQUARED
 
 		var closestPlayer: ServerPlayer? = null
@@ -51,7 +50,6 @@ class FuckYouGoal(
 				.vectorTo(candidate.eyePosition)
 				.normalize()
 
-			if (currentDirection.dot(directionToPlayer) >= FACING_THRESHOLD) continue
 			if (!canSeeEachOther(candidate, directionToPlayer)) continue
 
 			closestDistanceSquared = distanceSquared
@@ -136,8 +134,6 @@ class FuckYouGoal(
 				mob.brain.hasMemoryValue(MemoryModuleType.LOOK_TARGET)
 	}
 
-	private fun headDirection(): Vec3 = Vec3.directionFromRotation(mob.xRot, mob.yHeadRot)
-
 	private fun canSeeEachOther(player: ServerPlayer, directionToPlayer: Vec3): Boolean {
 		if (player.level() !== mob.level() || !player.isAlive || player.isSpectator) return false
 		if (player.isInvisible || mob.isInvisibleTo(player)) return false
@@ -176,7 +172,6 @@ class FuckYouGoal(
 		private const val DETECTION_RANGE = 50.0
 		private const val DETECTION_RANGE_SQUARED = DETECTION_RANGE * DETECTION_RANGE
 		private val PLAYER_VIEW_THRESHOLD = cos(70.0.toRadians())
-		private val FACING_THRESHOLD = cos(15.0.toRadians())
 	}
 
 }
