@@ -15,9 +15,7 @@ object CommonEvents {
 		if (event.level.isClientSide) return
 		val mob = event.entity as? Mob ?: return
 
-		for (wrappedGoal in mob.goalSelector.availableGoals) {
-			if (wrappedGoal.goal is FuckYouGoal) return
-		}
+		if (mob.goalSelector.availableGoals.any { it.goal is FuckYouGoal }) return
 
 		mob.goalSelector.addGoal(Int.MAX_VALUE - 1, FuckYouGoal(mob))
 	}
