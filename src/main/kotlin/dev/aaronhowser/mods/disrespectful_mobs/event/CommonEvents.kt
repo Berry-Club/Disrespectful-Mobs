@@ -7,7 +7,9 @@ import net.neoforged.bus.api.SubscribeEvent
 import net.neoforged.fml.common.EventBusSubscriber
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent
 
-@EventBusSubscriber(modid = DisrespectfulMobs.MOD_ID)
+@EventBusSubscriber(
+	modid = DisrespectfulMobs.MOD_ID
+)
 object CommonEvents {
 
 	@SubscribeEvent
