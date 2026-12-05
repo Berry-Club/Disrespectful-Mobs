@@ -107,11 +107,18 @@ repositories {
 	}
 
 	maven { url 'https://maven.blamejared.com' }
+	maven {
+		url = 'https://maven.latvian.dev/releases'
+		content {
+			includeGroup 'dev.aaronhowser.mods'
+		}
+	}
 
 }
 
 dependencies {
 	implementation "thedarkcolour:kotlinforforge-neoforge:${kff_version}"
+	implementation "dev.aaronhowser.mods:aaron-${minecraft_version}:${aaron_lib_version}"
 }
 
 tasks.withType(ProcessResources).configureEach {
@@ -128,6 +135,7 @@ tasks.withType(ProcessResources).configureEach {
 			mod_authors            : mod_authors,
 			mod_description        : mod_description,
 			kff_version_range      : kff_version_range,
+			aaron_lib_version_range: aaron_lib_version_range,
 	]
 	inputs.properties replaceProperties
 
@@ -192,6 +200,7 @@ publishMods {
 			client = true
 			server = true
 			requires("kotlin-for-forge")
+			requires("aaron")
 		}
 	}
 
@@ -202,6 +211,7 @@ publishMods {
 			projectId = project.modrinth_id
 			minecraftVersions.add(project.minecraft_version)
 			requires("kotlin-for-forge")
+			requires("aaron")
 		}
 	}
 }
