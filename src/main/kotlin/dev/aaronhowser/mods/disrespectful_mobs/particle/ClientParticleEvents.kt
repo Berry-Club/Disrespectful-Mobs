@@ -13,7 +13,6 @@ import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent
 )
 object ClientParticleEvents {
 
-	@JvmStatic
 	@SubscribeEvent
 	fun registerParticleProviders(event: RegisterParticleProvidersEvent) {
 		event.registerSpriteSet(
