@@ -41,7 +41,7 @@ class ServerConfig(
 
 		holdAfterParticleTicks = builder
 			.comment("Ticks to keep looking at the player after the particle disappears.")
-			.defineInRange("holdAfterParticleTicks", 10, 0, 1200)
+			.defineInRange("holdAfterParticleTicks", 30, 0, 1200)
 	}
 
 	private fun particleConfigs() {
