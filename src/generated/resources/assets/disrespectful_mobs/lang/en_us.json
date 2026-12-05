@@ -1,0 +1,15 @@
+{
+  "disrespectful_mobs.configuration.checkIntervalTicks": "Check Interval (ticks)",
+  "disrespectful_mobs.configuration.cooldownTicks": "Glance Cooldown (ticks)",
+  "disrespectful_mobs.configuration.distance": "Distance from Eyes (blocks)",
+  "disrespectful_mobs.configuration.glance": "Glance",
+  "disrespectful_mobs.configuration.holdAfterParticleTicks": "Hold Gaze After Particle (ticks)",
+  "disrespectful_mobs.configuration.holdGazeTicks": "Hold Gaze Before Particle (ticks)",
+  "disrespectful_mobs.configuration.particle": "Particle",
+  "disrespectful_mobs.configuration.particleLifetimeTicks": "Particle Lifetime (ticks)",
+  "disrespectful_mobs.configuration.particlePosition": "Particle Position",
+  "disrespectful_mobs.configuration.particleSize": "Particle Size",
+  "disrespectful_mobs.configuration.pitchDegrees": "Pitch Offset (degrees)",
+  "disrespectful_mobs.configuration.position": "Position",
+  "disrespectful_mobs.configuration.yawDegrees": "Yaw Offset (degrees)"
+}
