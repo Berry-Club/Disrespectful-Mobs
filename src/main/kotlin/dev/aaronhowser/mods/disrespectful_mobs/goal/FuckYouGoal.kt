@@ -28,7 +28,7 @@ class FuckYouGoal(
 	private var returnTicks = 0
 
 	init {
-		flags = EnumSet.of(Flag.LOOK)
+		flags = EnumSet.of(Flag.LOOK, Flag.MOVE)
 	}
 
 	override fun canUse(): Boolean {
@@ -37,7 +37,7 @@ class FuckYouGoal(
 
 		nextCheckTime = level.gameTime + ServerConfig.CONFIG.checkIntervalTicks.get()
 
-		if (mob.lookControl.isLookingAtTarget || hasOtherTarget()) return false
+		if (mob.lookControl.isLookingAtTarget || !canGlance()) return false
 
 		val currentDirection = headDirection()
 		var closestDistanceSquared = DETECTION_RANGE_SQUARED
@@ -69,12 +69,14 @@ class FuckYouGoal(
 	}
 
 	override fun canContinueToUse(): Boolean =
-		returnTicks < ServerConfig.CONFIG.lookAwayTicks.get() && !hasOtherTarget()
+		returnTicks < ServerConfig.CONFIG.lookAwayTicks.get() && canGlance()
 
 	override fun requiresUpdateEveryTick(): Boolean = true
 
+	override fun isInterruptable(): Boolean = false
+
 	override fun tick() {
-		if (hasOtherTarget()) return
+		if (!canGlance()) return
 
 		val watchedPlayer = player
 		if (watchedPlayer != null && tickGlance(watchedPlayer)) return
@@ -134,6 +136,12 @@ class FuckYouGoal(
 	override fun stop() {
 		player = null
 	}
+
+	private fun canGlance(): Boolean =
+		mob.navigation.isDone &&
+			!mob.moveControl.hasWanted() &&
+			!mob.brain.hasMemoryValue(MemoryModuleType.WALK_TARGET) &&
+			!hasOtherTarget()
 
 	private fun hasOtherTarget(): Boolean {
 		return mob.target != null ||
