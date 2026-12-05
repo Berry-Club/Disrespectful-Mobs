@@ -5,13 +5,11 @@ import dev.aaronhowser.mods.disrespectful_mobs.config.ServerConfig
 import dev.aaronhowser.mods.disrespectful_mobs.particle.MiddleFingerParticleOptions
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
-import net.minecraft.util.Mth
 import net.minecraft.world.entity.Mob
 import net.minecraft.world.entity.ai.goal.Goal
 import net.minecraft.world.entity.ai.memory.MemoryModuleType
 import net.minecraft.world.phys.Vec3
 import java.util.*
-import kotlin.math.atan2
 import kotlin.math.cos
 
 class FuckYouGoal(
@@ -19,13 +17,10 @@ class FuckYouGoal(
 ) : Goal() {
 
 	private var player: ServerPlayer? = null
-	private var originalDirection = Vec3.ZERO
 	private var nextCheckTime = 0L
-	private var glanceTicks = 0
 	private var holdTicks = 0
 	private var ticksAfterFlash = 0L
 	private var flashLifetime = 0
-	private var returnTicks = 0
 
 	init {
 		flags = EnumSet.of(Flag.LOOK, Flag.MOVE)
@@ -60,16 +55,12 @@ class FuckYouGoal(
 	}
 
 	override fun start() {
-		originalDirection = headDirection()
-		glanceTicks = 0
 		holdTicks = 0
 		ticksAfterFlash = 0L
-		returnTicks = 0
 		nextCheckTime = mob.level().gameTime + ServerConfig.CONFIG.cooldownTicks.get()
 	}
 
-	override fun canContinueToUse(): Boolean =
-		returnTicks < ServerConfig.CONFIG.lookAwayTicks.get() && canGlance()
+	override fun canContinueToUse(): Boolean = player != null && canGlance()
 
 	override fun requiresUpdateEveryTick(): Boolean = true
 
@@ -78,17 +69,15 @@ class FuckYouGoal(
 	override fun tick() {
 		if (!canGlance()) return
 
-		val watchedPlayer = player
-		if (watchedPlayer != null && tickGlance(watchedPlayer)) return
+		val watchedPlayer = player ?: return
+		if (!tickGlance(watchedPlayer)) {
+			player = null
+			return
+		}
 
-		player = null
-
-		val remainingReturnTicks = ServerConfig.CONFIG.lookAwayTicks.get() - returnTicks
-		if (remainingReturnTicks <= 0) return
-
-		turnHead(originalDirection, remainingReturnTicks)
-		returnTicks++
+		mob.lookControl.setLookAt(watchedPlayer.x, watchedPlayer.eyeY, watchedPlayer.z)
 	}
+
 
 	private fun tickGlance(watchedPlayer: ServerPlayer): Boolean {
 		val directionToPlayer = directionTo(watchedPlayer)
@@ -96,39 +85,26 @@ class FuckYouGoal(
 		if (!canSeeEachOther(watchedPlayer, directionToPlayer)) return false
 
 		if (ticksAfterFlash == 0L) {
-			if (tickTurnTowardPlayer(directionToPlayer)) return true
-			if (headDirection().dot(directionToPlayer) < FACING_THRESHOLD) return false
-			if (tickHoldBeforeFlash(directionToPlayer)) return true
+			if (tickHoldBeforeFlash()) return true
 
 			flashLifetime = ServerConfig.CONFIG.particleLifetimeTicks.get()
 			spawnParticle(watchedPlayer, flashLifetime)
 		}
 
-		return tickHoldAfterFlash(directionToPlayer)
+		return tickHoldAfterFlash()
 	}
 
-	private fun tickTurnTowardPlayer(directionToPlayer: Vec3): Boolean {
-		val remainingTurnTicks = ServerConfig.CONFIG.lookTowardTicks.get() - glanceTicks
-		if (remainingTurnTicks <= 0) return false
-
-		turnHead(directionToPlayer, remainingTurnTicks)
-		glanceTicks++
-		return true
-	}
-
-	private fun tickHoldBeforeFlash(directionToPlayer: Vec3): Boolean {
+	private fun tickHoldBeforeFlash(): Boolean {
 		if (holdTicks >= ServerConfig.CONFIG.holdGazeTicks.get()) return false
 
-		turnHead(directionToPlayer, 1)
 		holdTicks++
 		return true
 	}
 
-	private fun tickHoldAfterFlash(directionToPlayer: Vec3): Boolean {
+	private fun tickHoldAfterFlash(): Boolean {
 		val totalHoldTicks = flashLifetime.toLong() + ServerConfig.CONFIG.holdAfterParticleTicks.get()
 		if (ticksAfterFlash >= totalHoldTicks) return false
 
-		turnHead(directionToPlayer, 1)
 		ticksAfterFlash++
 		return true
 	}
@@ -155,24 +131,6 @@ class FuckYouGoal(
 		player.eyePosition
 			.subtract(mob.eyePosition)
 			.normalize()
-
-	private fun turnHead(direction: Vec3, remainingTicks: Int) {
-		val targetYaw = Math.toDegrees(atan2(-direction.x, direction.z)).toFloat()
-		val targetPitch = Math.toDegrees(atan2(-direction.y, direction.horizontalDistance())).toFloat()
-
-		val nextYaw = mob.yHeadRot + Mth.degreesDifference(mob.yHeadRot, targetYaw) / remainingTicks
-		val nextPitch = mob.xRot + (targetPitch - mob.xRot) / remainingTicks
-
-		val lookDirection = Vec3.directionFromRotation(nextPitch, nextYaw)
-		val lookPosition = mob.eyePosition.add(lookDirection)
-
-		mob.lookControl.setLookAt(
-			lookPosition.x,
-			lookPosition.y,
-			lookPosition.z,
-			180f, 180f
-		)
-	}
 
 	private fun canSeeEachOther(player: ServerPlayer, directionToPlayer: Vec3): Boolean {
 		if (player.level() !== mob.level() || !player.isAlive || player.isSpectator) return false

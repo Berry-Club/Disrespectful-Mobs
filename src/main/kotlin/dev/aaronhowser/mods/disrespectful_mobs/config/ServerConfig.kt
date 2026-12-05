@@ -9,10 +9,8 @@ class ServerConfig(
 
 	lateinit var checkIntervalTicks: ModConfigSpec.IntValue
 	lateinit var cooldownTicks: ModConfigSpec.IntValue
-	lateinit var lookTowardTicks: ModConfigSpec.IntValue
 	lateinit var holdGazeTicks: ModConfigSpec.IntValue
 	lateinit var holdAfterParticleTicks: ModConfigSpec.IntValue
-	lateinit var lookAwayTicks: ModConfigSpec.IntValue
 
 	lateinit var particleLifetimeTicks: ModConfigSpec.IntValue
 	lateinit var particleSize: ModConfigSpec.DoubleValue
@@ -32,10 +30,6 @@ class ServerConfig(
 			.comment("Minimum ticks between the start of one glance and the start of the next for the same mob.")
 			.defineInRange("cooldownTicks", 100, 0, Int.MAX_VALUE)
 
-		lookTowardTicks = builder
-			.comment("Ticks to turn toward the player.")
-			.defineInRange("lookTowardTicks", 20, 1, 1200)
-
 		holdGazeTicks = builder
 			.comment("Ticks to look at the player before spawning the particle.")
 			.defineInRange("holdGazeTicks", 20, 1, 1200)
@@ -44,9 +38,6 @@ class ServerConfig(
 			.comment("Ticks to keep looking at the player after the particle disappears.")
 			.defineInRange("holdAfterParticleTicks", 10, 0, 1200)
 
-		lookAwayTicks = builder
-			.comment("Ticks allotted to turn back toward the mob's original direction.")
-			.defineInRange("lookAwayTicks", 4, 1, 1200)
 	}
 
 	private fun particleConfigs() {
