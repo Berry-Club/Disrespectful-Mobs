@@ -29,14 +29,15 @@ class FuckYouGoal(
 
 	override fun canUse(): Boolean {
 		val level = mob.level() as? ServerLevel ?: return false
-		if (level.gameTime < nextCheckTime) return false
 
+		if (level.gameTime < nextCheckTime) return false
 		nextCheckTime = level.gameTime + ServerConfig.CONFIG.checkIntervalTicks.get()
 
 		if (mob.lookControl.isLookingAtTarget || !canGlance()) return false
 
 		val currentDirection = headDirection()
 		var closestDistanceSquared = DETECTION_RANGE_SQUARED
+
 		var closestPlayer: ServerPlayer? = null
 
 		for (candidate in level.players()) {
