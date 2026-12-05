@@ -34,7 +34,7 @@ class FuckYouGoal(
 		val level = mob.level() as? ServerLevel ?: return false
 		if (level.gameTime < nextCheckTime) return false
 
-		nextCheckTime = level.gameTime + ServerConfig.checkIntervalTicks.get()
+		nextCheckTime = level.gameTime + ServerConfig.CONFIG.checkIntervalTicks.get()
 
 		if (mob.lookControl.isLookingAtTarget || hasOtherTarget()) return false
 
@@ -64,11 +64,11 @@ class FuckYouGoal(
 		holdTicks = 0
 		ticksAfterFlash = 0L
 		returnTicks = 0
-		nextCheckTime = mob.level().gameTime + ServerConfig.cooldownTicks.get()
+		nextCheckTime = mob.level().gameTime + ServerConfig.CONFIG.cooldownTicks.get()
 	}
 
 	override fun canContinueToUse(): Boolean =
-		returnTicks < ServerConfig.lookAwayTicks.get() && !hasOtherTarget()
+		returnTicks < ServerConfig.CONFIG.lookAwayTicks.get() && !hasOtherTarget()
 
 	override fun requiresUpdateEveryTick(): Boolean = true
 
@@ -80,7 +80,7 @@ class FuckYouGoal(
 
 		player = null
 
-		val remainingReturnTicks = ServerConfig.lookAwayTicks.get() - returnTicks
+		val remainingReturnTicks = ServerConfig.CONFIG.lookAwayTicks.get() - returnTicks
 		if (remainingReturnTicks <= 0) return
 
 		turnHead(originalDirection, remainingReturnTicks)
@@ -97,7 +97,7 @@ class FuckYouGoal(
 			if (headDirection().dot(directionToPlayer) < FACING_THRESHOLD) return false
 			if (tickHoldBeforeFlash(directionToPlayer)) return true
 
-			flashLifetime = ServerConfig.particleLifetimeTicks.get()
+			flashLifetime = ServerConfig.CONFIG.particleLifetimeTicks.get()
 			spawnParticle(flashLifetime)
 		}
 
@@ -105,7 +105,7 @@ class FuckYouGoal(
 	}
 
 	private fun tickTurnTowardPlayer(directionToPlayer: Vec3): Boolean {
-		val remainingTurnTicks = ServerConfig.lookTowardTicks.get() - glanceTicks
+		val remainingTurnTicks = ServerConfig.CONFIG.lookTowardTicks.get() - glanceTicks
 		if (remainingTurnTicks <= 0) return false
 
 		turnHead(directionToPlayer, remainingTurnTicks)
@@ -114,7 +114,7 @@ class FuckYouGoal(
 	}
 
 	private fun tickHoldBeforeFlash(directionToPlayer: Vec3): Boolean {
-		if (holdTicks >= ServerConfig.holdGazeTicks.get()) return false
+		if (holdTicks >= ServerConfig.CONFIG.holdGazeTicks.get()) return false
 
 		turnHead(directionToPlayer, 1)
 		holdTicks++
@@ -122,7 +122,7 @@ class FuckYouGoal(
 	}
 
 	private fun tickHoldAfterFlash(directionToPlayer: Vec3): Boolean {
-		val totalHoldTicks = flashLifetime.toLong() + ServerConfig.holdAfterParticleTicks.get()
+		val totalHoldTicks = flashLifetime.toLong() + ServerConfig.CONFIG.holdAfterParticleTicks.get()
 		if (ticksAfterFlash >= totalHoldTicks) return false
 
 		turnHead(directionToPlayer, 1)
@@ -166,7 +166,7 @@ class FuckYouGoal(
 	}
 
 	private fun detectionRangeSquared(): Double {
-		val range = ServerConfig.detectionRange.get()
+		val range = ServerConfig.CONFIG.detectionRange.get()
 		return range * range
 	}
 
@@ -181,8 +181,8 @@ class FuckYouGoal(
 
 	private fun spawnParticle(lifetime: Int) {
 		val level = mob.level() as? ServerLevel ?: return
-		val size = ServerConfig.particleSize.get().toFloat()
-		val height = mob.boundingBox.maxY + ServerConfig.particleHeightOffset.get()
+		val size = ServerConfig.CONFIG.particleSize.get().toFloat()
+		val height = mob.boundingBox.maxY + ServerConfig.CONFIG.particleHeightOffset.get()
 
 		level.sendParticles(
 			MiddleFingerParticleOptions(lifetime, size),
