@@ -1,5 +1,6 @@
 package dev.aaronhowser.mods.disrespectful_mobs.config
 
+import dev.aaronhowser.mods.aaron.misc.AaronDsls.section
 import net.neoforged.neoforge.common.ModConfigSpec
 import org.apache.commons.lang3.tuple.Pair
 
@@ -20,9 +21,9 @@ class ServerConfig(
 	lateinit var particleDistance: ModConfigSpec.DoubleValue
 
 	init {
-		glanceConfigs()
-		particleConfigs()
-		particlePositionConfigs()
+		builder.section("glance") { glanceConfigs() }
+		builder.section("particle") { particleConfigs() }
+		builder.section("position") { particlePositionConfigs() }
 	}
 
 	private fun glanceConfigs() {
@@ -41,7 +42,6 @@ class ServerConfig(
 		holdAfterParticleTicks = builder
 			.comment("Ticks to keep looking at the player after the particle disappears.")
 			.defineInRange("holdAfterParticleTicks", 10, 0, 1200)
-
 	}
 
 	private fun particleConfigs() {
