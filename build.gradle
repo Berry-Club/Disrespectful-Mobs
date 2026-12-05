@@ -1,0 +1,241 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+	id 'java-library'
+	id 'idea'
+	id 'maven-publish'
+	id 'net.neoforged.moddev' version '2.0.124'
+	id 'org.jetbrains.kotlin.jvm' version '2.4.0'
+	id "me.modmuss50.mod-publish-plugin" version "2.1.1"
+}
+
+def ENV = System.getenv()
+def isLocal = !ENV.containsKey("GITHUB_RUN_NUMBER")
+
+def archiveName = "${mod_id.replace("_", "-")}-${minecraft_version}"
+
+version = "${mod_version}-${isLocal ? "local.${Instant.now().epochSecond}" : "build.${ENV.GITHUB_RUN_NUMBER}"}"
+group = project.mod_group_id
+base.archivesName = archiveName
+
+println("Building version: ${version}")
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+compileKotlin.compilerOptions.jvmTarget = JvmTarget.JVM_21
+
+neoForge {
+
+	enable {
+		version = neo_version
+		validateAccessTransformers = ENV.CI != "true"
+		disableRecompilation = ENV.CI == "true"
+	}
+
+	accessTransformers {
+		publish(project.file('src/main/resources/META-INF/accesstransformer.cfg'))
+	}
+
+	runs {
+		configureEach {
+			systemProperty 'forge.logging.markers', 'REGISTRIES'
+
+			logLevel = org.slf4j.event.Level.DEBUG
+		}
+
+		"Client-One" {
+			client()
+			ideName = "Client One"
+			systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+
+			if (ENV.MC_CLIENT_ARGS) {
+				programArguments.addAll(ENV.MC_CLIENT_ARGS.split(' '))
+			}
+
+			gameDirectory = file 'runs/1.21.1/client'
+		}
+
+		"Client-Two" {
+			client()
+			ideName = "Client Two"
+			systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+
+			gameDirectory = file 'runs/1.21.1/client'
+
+			if (ENV.MC_CLIENT_2_ARGS) {
+				programArguments.addAll(ENV.MC_CLIENT_2_ARGS.split(' '))
+			}
+		}
+
+		server {
+			server()
+			ideName = "Server"
+			programArgument '--nogui'
+			systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+
+			gameDirectory = file 'runs/1.21.1/server'
+		}
+
+		gameTestServer {
+			type = "gameTestServer"
+			systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+		}
+
+		data {
+			data()
+
+			programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+
+			gameDirectory = file 'runs/1.21.1/client'
+		}
+	}
+
+	mods {
+		"${mod_id}" {
+			sourceSet(sourceSets.main)
+		}
+	}
+}
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+configurations {
+	runtimeClasspath.extendsFrom localRuntime
+}
+
+repositories {
+	mavenLocal()
+
+	maven {
+		name = 'Kotlin for Forge'
+		url = 'https://thedarkcolour.github.io/KotlinForForge/'
+	}
+
+	// For EMI
+	maven {
+		name = "TerraformersMC"
+		url = "https://maven.terraformersmc.com/"
+	}
+
+	// For Curios
+	repositories {
+		maven {
+			name = "Illusive Soulworks maven"
+			url = "https://maven.theillusivec4.top/"
+		}
+	}
+
+	// For Modonomicon
+	maven {
+		url "https://dl.cloudsmith.io/public/klikli-dev/mods/maven/"
+		content {
+			includeGroup "com.klikli_dev"
+		}
+	}
+
+	// For Patchouli DataGen
+	maven {
+		url "https://maven.latvian.dev/releases"
+		content {
+			includeGroup "dev.aaronhowser.mods"
+		}
+	}
+
+	maven { url 'https://maven.blamejared.com' }
+
+}
+
+dependencies {
+	implementation "thedarkcolour:kotlinforforge-neoforge:${kff_version}"
+}
+
+tasks.withType(ProcessResources).configureEach {
+	var replaceProperties = [
+			minecraft_version      : minecraft_version,
+			minecraft_version_range: minecraft_version_range,
+			neo_version            : neo_version,
+			neo_version_range      : neo_version_range,
+			loader_version_range   : loader_version_range,
+			mod_id                 : mod_id,
+			mod_name               : mod_name,
+			mod_license            : mod_license,
+			mod_version            : mod_version,
+			mod_authors            : mod_authors,
+			mod_description        : mod_description,
+			kff_version_range      : kff_version_range,
+	]
+	inputs.properties replaceProperties
+
+	filesMatching(['META-INF/neoforge.mods.toml']) {
+		expand replaceProperties
+	}
+}
+
+publishing {
+	publications {
+		mavenNeoForge(MavenPublication) {
+			artifactId = archiveName
+			from components.java
+		}
+	}
+
+	repositories {
+		if (ENV.MAVEN_URL && ENV.MAVEN_USERNAME && ENV.MAVEN_TOKEN) {
+			maven {
+				url = ENV.MAVEN_URL
+				credentials {
+					username = ENV.MAVEN_USERNAME
+					password = ENV.MAVEN_TOKEN
+				}
+			}
+		}
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+}
+
+idea {
+	module {
+		downloadSources = true
+		downloadJavadoc = true
+	}
+}
+
+java {
+	withSourcesJar()
+	withJavadocJar()
+}
+
+publishMods {
+	file = jar.archiveFile
+	displayName = "Aaron ${project.minecraft_version} ${project.version}"
+	changelog = "https://github.com/Berry-Club/aaron-lib/blob/master/CHANGELOG.md#" + project.mod_version.toString().replace(".", "")
+	modLoaders.add("neoforge")
+
+	type = ENV.RELEASE_TYPE == "beta"
+			? BETA
+			: ENV.RELEASE_TYPE == "alpha" ? ALPHA : STABLE
+
+	if (ENV.CURSEFORGE_KEY) {
+		//noinspection GroovyAssignabilityCheck
+		curseforge {
+			accessToken = providers.environmentVariable("CURSEFORGE_KEY")
+			projectId = project.curseforge_id
+			minecraftVersions.add(project.minecraft_version)
+			client = true
+			server = true
+			requires("kotlin-for-forge")
+		}
+	}
+
+	if (ENV.MODRINTH_TOKEN) {
+		//noinspection GroovyAssignabilityCheck
+		modrinth {
+			accessToken = providers.environmentVariable("MODRINTH_TOKEN")
+			projectId = project.modrinth_id
+			minecraftVersions.add(project.minecraft_version)
+			requires("kotlin-for-forge")
+		}
+	}
+}
