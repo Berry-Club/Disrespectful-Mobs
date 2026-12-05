@@ -28,7 +28,8 @@ class FuckYouGoal(
 	}
 
 	override fun canUse(): Boolean {
-		val level = mob.level() as? ServerLevel ?: return false
+		val level = mob.level()
+		if (level !is ServerLevel) return false
 
 		if (level.gameTime < nextCheckTime) return false
 		nextCheckTime = level.gameTime + ServerConfig.CONFIG.checkIntervalTicks.get()
@@ -44,7 +45,10 @@ class FuckYouGoal(
 			val distanceSquared = mob.distanceToSqr(candidate)
 			if (distanceSquared > closestDistanceSquared) continue
 
-			val directionToPlayer = directionTo(candidate)
+			val directionToPlayer = mob.eyePosition
+				.vectorTo(candidate.eyePosition)
+				.normalize()
+
 			if (currentDirection.dot(directionToPlayer) >= FACING_THRESHOLD) continue
 			if (!level.random.chance(ServerConfig.CONFIG.chance.get())) continue
 			if (!canSeeEachOther(candidate, directionToPlayer)) continue
@@ -83,7 +87,10 @@ class FuckYouGoal(
 
 
 	private fun tickGlance(watchedPlayer: ServerPlayer): Boolean {
-		val directionToPlayer = directionTo(watchedPlayer)
+		val directionToPlayer = mob.eyePosition
+			.vectorTo(watchedPlayer.eyePosition)
+			.normalize()
+
 		if (mob.distanceToSqr(watchedPlayer) > DETECTION_RANGE_SQUARED) return false
 		if (!canSeeEachOther(watchedPlayer, directionToPlayer)) return false
 
@@ -129,11 +136,6 @@ class FuckYouGoal(
 	}
 
 	private fun headDirection(): Vec3 = Vec3.directionFromRotation(mob.xRot, mob.yHeadRot)
-
-	private fun directionTo(player: ServerPlayer): Vec3 =
-		player.eyePosition
-			.subtract(mob.eyePosition)
-			.normalize()
 
 	private fun canSeeEachOther(player: ServerPlayer, directionToPlayer: Vec3): Boolean {
 		if (player.level() !== mob.level() || !player.isAlive || player.isSpectator) return false
