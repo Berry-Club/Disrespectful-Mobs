@@ -1,5 +1,6 @@
 package dev.aaronhowser.mods.disrespectful_mobs.goal
 
+import dev.aaronhowser.mods.aaron.misc.AaronExtensions.chance
 import dev.aaronhowser.mods.aaron.misc.AaronExtensions.toRadians
 import dev.aaronhowser.mods.disrespectful_mobs.config.ServerConfig
 import dev.aaronhowser.mods.disrespectful_mobs.particle.MiddleFingerParticleOptions
@@ -44,6 +45,7 @@ class FuckYouGoal(
 
 			val directionToPlayer = directionTo(candidate)
 			if (currentDirection.dot(directionToPlayer) >= FACING_THRESHOLD) continue
+			if (!level.random.chance(ServerConfig.CONFIG.chance.get())) continue
 			if (!canSeeEachOther(candidate, directionToPlayer)) continue
 
 			closestDistanceSquared = distanceSquared

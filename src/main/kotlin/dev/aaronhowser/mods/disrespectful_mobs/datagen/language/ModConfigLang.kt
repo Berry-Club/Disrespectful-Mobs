@@ -19,6 +19,7 @@ object ModConfigLang {
 
 		addConfig("glance", "Glance")
 		addConfig(config.checkIntervalTicks, "Check Interval (ticks)")
+		addConfig(config.chance, "Chance")
 		addConfig(config.cooldownTicks, "Glance Cooldown (ticks)")
 		addConfig(config.holdGazeTicks, "Hold Gaze Before Particle (ticks)")
 		addConfig(config.holdAfterParticleTicks, "Hold Gaze After Particle (ticks)")

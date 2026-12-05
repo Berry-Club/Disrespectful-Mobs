@@ -1,4 +1,5 @@
 {
+  "disrespectful_mobs.configuration.chance": "Chance",
   "disrespectful_mobs.configuration.checkIntervalTicks": "Check Interval (ticks)",
   "disrespectful_mobs.configuration.cooldownTicks": "Glance Cooldown (ticks)",
   "disrespectful_mobs.configuration.distance": "Distance from Eyes (blocks)",

@@ -9,6 +9,7 @@ class ServerConfig(
 ) {
 
 	lateinit var checkIntervalTicks: ModConfigSpec.IntValue
+	lateinit var chance: ModConfigSpec.DoubleValue
 	lateinit var cooldownTicks: ModConfigSpec.IntValue
 	lateinit var holdGazeTicks: ModConfigSpec.IntValue
 	lateinit var holdAfterParticleTicks: ModConfigSpec.IntValue
@@ -30,6 +31,10 @@ class ServerConfig(
 		checkIntervalTicks = builder
 			.comment("Minimum ticks between checks for a player watching an idle mob.")
 			.defineInRange("checkIntervalTicks", 5, 1, Int.MAX_VALUE)
+
+		chance = builder
+			.comment("What chance it has to actually do it, on successful check.")
+			.defineInRange("chance", 0.01, 0.0, 1.0)
 
 		cooldownTicks = builder
 			.comment("Minimum ticks between the start of one glance and the start of the next for the same mob.")
