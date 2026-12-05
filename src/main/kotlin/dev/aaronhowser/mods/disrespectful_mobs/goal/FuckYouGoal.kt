@@ -176,7 +176,7 @@ class FuckYouGoal(
 		private const val DETECTION_RANGE = 50.0
 		private const val DETECTION_RANGE_SQUARED = DETECTION_RANGE * DETECTION_RANGE
 		private val PLAYER_VIEW_THRESHOLD = cos(70.0.toRadians())
-		private const val FACING_THRESHOLD = 0.966
+		private val FACING_THRESHOLD = cos(15.0.toRadians())
 	}
 
 }
