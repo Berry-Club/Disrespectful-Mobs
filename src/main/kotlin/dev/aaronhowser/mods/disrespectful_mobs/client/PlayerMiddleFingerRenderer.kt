@@ -22,9 +22,9 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent
 object PlayerMiddleFingerRenderer {
 
 	private const val FIRST_PERSON_SIZE = 0.25f
-	private const val FIRST_PERSON_PITCH_DEGREES = 15f
-	private const val FIRST_PERSON_YAW_DEGREES = 30f
-	private const val FIRST_PERSON_DISTANCE = 1.5
+	private const val FIRST_PERSON_PITCH_DEGREES = 17f
+	private const val FIRST_PERSON_YAW_DEGREES = 35f
+	private const val FIRST_PERSON_DISTANCE = 0.9
 
 	private val texture = DisrespectfulMobs.modResource("textures/particle/middle_finger.png")
 	private val firstPersonTexture = DisrespectfulMobs.modResource("textures/particle/middle_finger_pov.png")
