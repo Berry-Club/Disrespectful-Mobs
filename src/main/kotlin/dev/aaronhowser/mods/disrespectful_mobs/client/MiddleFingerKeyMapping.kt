@@ -44,7 +44,7 @@ class MiddleFingerKeyMapping : KeyMapping(
 		val player = minecraft.player
 
 		val shouldRelease = player == null || !player.isAlive || player.isSpectator ||
-				minecraft.screen != null || minecraft.overlay != null || !minecraft.isWindowActive || !isDown
+				minecraft.gui.screen() != null || minecraft.gui.overlay() != null || !minecraft.isWindowActive || !isDown()
 
 		if (shouldRelease) {
 			setDown(false)
