@@ -167,7 +167,7 @@ class FuckYouGoal(
 		val options = MiddleFingerParticleOptions(lifetime, size)
 
 		level.sendParticles(
-			watchedPlayer, options, true,
+			watchedPlayer, options, true, false,
 			particlePos.x, particlePos.y, particlePos.z,
 			1,
 			0.0, 0.0, 0.0,

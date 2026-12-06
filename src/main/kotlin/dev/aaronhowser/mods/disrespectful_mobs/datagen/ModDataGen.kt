@@ -10,19 +10,9 @@ import net.neoforged.neoforge.data.event.GatherDataEvent
 object ModDataGen {
 
 	@SubscribeEvent
-	fun onGatherData(event: GatherDataEvent) {
-		val generator = event.generator
-		val output = generator.packOutput
-		val existingFileHelper = event.existingFileHelper
-
-		generator.addProvider(
-			event.includeClient(),
-			ModParticleDescriptionProvider(output, existingFileHelper)
-		)
-		generator.addProvider(
-			event.includeClient(),
-			ModLanguageProvider(output)
-		)
+	fun onGatherData(event: GatherDataEvent.Client) {
+		event.createProvider(::ModParticleDescriptionProvider)
+		event.createProvider(::ModLanguageProvider)
 	}
 
 }
