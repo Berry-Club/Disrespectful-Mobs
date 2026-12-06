@@ -2,21 +2,19 @@ package dev.aaronhowser.mods.disrespectful_mobs.client
 
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
+import com.mojang.math.Axis
 import dev.aaronhowser.mods.aaron.misc.AaronDsls.withPose
 import dev.aaronhowser.mods.disrespectful_mobs.DisrespectfulMobs
 import dev.aaronhowser.mods.disrespectful_mobs.config.ServerConfig
 import dev.aaronhowser.mods.disrespectful_mobs.registry.ModAttachmentTypes
-import net.minecraft.client.Camera
 import net.minecraft.client.Minecraft
-import net.minecraft.client.renderer.LevelRenderer
+import net.minecraft.client.renderer.LightTexture
+import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.RenderType
 import net.minecraft.client.renderer.texture.OverlayTexture
-import net.minecraft.core.BlockPos
 import net.minecraft.util.Mth
 import net.minecraft.world.entity.player.Player
-import net.minecraft.world.level.Level
 import net.minecraft.world.phys.Vec3
-import net.neoforged.neoforge.client.NeoForgeRenderTypes
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent
 
 object PlayerMiddleFingerRenderer {
@@ -26,8 +24,10 @@ object PlayerMiddleFingerRenderer {
 	private const val FIRST_PERSON_YAW_DEGREES = 35f
 	private const val FIRST_PERSON_DISTANCE = 0.9
 
-	private val texture = DisrespectfulMobs.modResource("textures/particle/middle_finger.png")
-	private val firstPersonTexture = DisrespectfulMobs.modResource("textures/particle/middle_finger_pov.png")
+	private val frontTexture = DisrespectfulMobs.modResource("textures/particle/middle_finger.png")
+	private val backTexture = DisrespectfulMobs.modResource("textures/particle/middle_finger_pov.png")
+	private val frontRenderType = RenderType.entityTranslucentCull(frontTexture)
+	private val backRenderType = RenderType.entityTranslucentCull(backTexture)
 
 	fun render(event: RenderLevelStageEvent) {
 		val minecraft = Minecraft.getInstance()
@@ -35,11 +35,7 @@ object PlayerMiddleFingerRenderer {
 		val viewer = minecraft.player ?: return
 		val level = minecraft.level ?: return
 
-		val camera = event.camera
 		val partialTick = event.partialTick.getGameTimeDeltaPartialTick(false)
-
-		val renderType = RenderType.entityTranslucent(texture, false)
-		val firstPersonRenderType = NeoForgeRenderTypes.getUnlitTranslucent(firstPersonTexture)
 		val buffers = minecraft.renderBuffers().bufferSource()
 
 		for (player in level.players()) {
@@ -47,47 +43,48 @@ object PlayerMiddleFingerRenderer {
 			if (player !== viewer && player.isInvisibleTo(viewer)) continue
 			if (player.getExistingDataOrNull(ModAttachmentTypes.IS_FLIPPING_OFF) != true) continue
 
-			if (player === camera.entity && !camera.isDetached) {
-				renderFirstPerson(event, level, buffers.getBuffer(firstPersonRenderType))
+			if (player === event.camera.entity && !event.camera.isDetached) {
+				renderFirstPerson(event, buffers)
 			} else {
-				renderThirdPerson(event, level, player, partialTick, buffers.getBuffer(renderType))
+				renderThirdPerson(event, player, partialTick, buffers)
 			}
 		}
 
-		buffers.endBatch(renderType)
-		buffers.endBatch(firstPersonRenderType)
+		buffers.endBatch(frontRenderType)
+		buffers.endBatch(backRenderType)
 	}
 
-	private fun renderFirstPerson(event: RenderLevelStageEvent, level: Level, buffer: VertexConsumer) {
+	private fun renderFirstPerson(event: RenderLevelStageEvent, buffers: MultiBufferSource) {
 		val camera = event.camera
 		val direction = gestureDirection(FIRST_PERSON_PITCH_DEGREES, FIRST_PERSON_YAW_DEGREES, camera.xRot, camera.yRot)
-		val position = camera.position.add(direction.scale(FIRST_PERSON_DISTANCE))
-		val light = LevelRenderer.getLightColor(level, BlockPos.containing(camera.position))
+		val relativePosition = direction.scale(FIRST_PERSON_DISTANCE)
 
-		renderQuad(event.poseStack, camera, position, FIRST_PERSON_SIZE, light, buffer)
+		renderFaces(event.poseStack, relativePosition, camera.xRot, camera.yRot, FIRST_PERSON_SIZE, buffers)
 	}
 
 	private fun renderThirdPerson(
 		event: RenderLevelStageEvent,
-		level: Level,
 		player: Player,
 		partialTick: Float,
-		buffer: VertexConsumer
+		buffers: MultiBufferSource
 	) {
-		val config = ServerConfig.CONFIG
+		val pitch = player.getViewXRot(partialTick)
+		val yaw = player.getViewYRot(partialTick)
+
 		val direction = gestureDirection(
-			config.particlePitchDegrees.get().toFloat(),
-			config.particleYawDegrees.get().toFloat(),
-			player.getViewXRot(partialTick),
-			player.getViewYRot(partialTick)
+			ServerConfig.CONFIG.particlePitchDegrees.get().toFloat(),
+			ServerConfig.CONFIG.particleYawDegrees.get().toFloat(),
+			pitch,
+			yaw
 		)
 
-		val position = player.getEyePosition(partialTick)
-			.add(direction.scale(config.particleDistance.get()))
-		val light = LevelRenderer.getLightColor(level, BlockPos.containing(position))
-		val size = config.particleSize.get().toFloat()
+		val relativePosition = player.getEyePosition(partialTick)
+			.add(direction.scale(ServerConfig.CONFIG.particleDistance.get()))
+			.subtract(event.camera.position)
 
-		renderQuad(event.poseStack, event.camera, position, size, light, buffer)
+		val size = ServerConfig.CONFIG.particleSize.get().toFloat()
+
+		renderFaces(event.poseStack, relativePosition, pitch, yaw, size, buffers)
 	}
 
 	private fun gestureDirection(pitchOffset: Float, yawOffset: Float, pitch: Float, yaw: Float): Vec3 {
@@ -96,35 +93,39 @@ object PlayerMiddleFingerRenderer {
 			.yRot(-yaw * Mth.DEG_TO_RAD)
 	}
 
-	private fun renderQuad(
+	private fun renderFaces(
 		poseStack: PoseStack,
-		camera: Camera,
-		position: Vec3,
+		relativePosition: Vec3,
+		pitch: Float,
+		yaw: Float,
 		size: Float,
-		light: Int,
-		buffer: VertexConsumer
+		buffers: MultiBufferSource
 	) {
-		val relativePosition = position.subtract(camera.position)
-
 		poseStack.withPose {
 			poseStack.translate(relativePosition.x, relativePosition.y, relativePosition.z)
-			poseStack.mulPose(camera.rotation())
+			poseStack.mulPose(Axis.YP.rotationDegrees(-yaw))
+			poseStack.mulPose(Axis.XP.rotationDegrees(pitch))
 			poseStack.scale(size, size, size)
 
-			val pose = poseStack.last()
-			vertex(pose, buffer, -1f, -1f, 0f, 1f, light)
-			vertex(pose, buffer, 1f, -1f, 1f, 1f, light)
-			vertex(pose, buffer, 1f, 1f, 1f, 0f, light)
-			vertex(pose, buffer, -1f, 1f, 0f, 0f, light)
+			renderFace(poseStack.last(), buffers.getBuffer(frontRenderType))
+			poseStack.mulPose(Axis.YP.rotationDegrees(180f))
+			renderFace(poseStack.last(), buffers.getBuffer(backRenderType))
 		}
 	}
 
-	private fun vertex(pose: PoseStack.Pose, buffer: VertexConsumer, x: Float, y: Float, u: Float, v: Float, light: Int) {
+	private fun renderFace(pose: PoseStack.Pose, buffer: VertexConsumer) {
+		vertex(pose, buffer, -1f, -1f, 0f, 1f)
+		vertex(pose, buffer, 1f, -1f, 1f, 1f)
+		vertex(pose, buffer, 1f, 1f, 1f, 0f)
+		vertex(pose, buffer, -1f, 1f, 0f, 0f)
+	}
+
+	private fun vertex(pose: PoseStack.Pose, buffer: VertexConsumer, x: Float, y: Float, u: Float, v: Float) {
 		buffer.addVertex(pose, x, y, 0f)
 			.setColor(-1)
 			.setUv(u, v)
 			.setOverlay(OverlayTexture.NO_OVERLAY)
-			.setLight(light)
+			.setLight(LightTexture.FULL_BRIGHT)
 			.setNormal(pose, 0f, 0f, 1f)
 	}
 
