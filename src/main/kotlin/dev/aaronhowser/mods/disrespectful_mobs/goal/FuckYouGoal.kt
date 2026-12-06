@@ -94,6 +94,9 @@ class FuckYouGoal(
 		if (!canSeeEachOther(watchedPlayer, directionToPlayer)) return false
 
 		if (ticksAfterFlash == 0L) {
+			val mobDirection = Vec3.directionFromRotation(mob.xRot, mob.yHeadRot)
+			if (mobDirection.dot(directionToPlayer) < MOB_VIEW_THRESHOLD) return true
+
 			if (tickHoldBeforeFlash()) return true
 
 			flashLifetime = ServerConfig.CONFIG.particleLifetimeTicks.get()
@@ -173,6 +176,7 @@ class FuckYouGoal(
 		private const val DETECTION_RANGE = 50.0
 		private const val DETECTION_RANGE_SQUARED = DETECTION_RANGE * DETECTION_RANGE
 		private val PLAYER_VIEW_THRESHOLD = cos(70.0.toRadians())
+		private val MOB_VIEW_THRESHOLD = cos(1.0.toRadians())
 	}
 
 }
