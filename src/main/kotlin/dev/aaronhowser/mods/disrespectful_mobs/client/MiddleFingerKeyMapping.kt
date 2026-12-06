@@ -21,6 +21,7 @@ class MiddleFingerKeyMapping : KeyMapping(
 
 		val minecraft = Minecraft.getInstance()
 		val player = minecraft.player
+
 		val isFlippingOff = down && isDown &&
 				player != null && player.isAlive && !player.isSpectator &&
 				minecraft.screen == null && minecraft.overlay == null &&
