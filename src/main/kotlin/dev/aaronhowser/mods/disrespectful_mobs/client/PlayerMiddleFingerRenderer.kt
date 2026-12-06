@@ -4,13 +4,11 @@ import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
 import com.mojang.math.Axis
 import dev.aaronhowser.mods.aaron.misc.AaronDsls.withPose
-import dev.aaronhowser.mods.disrespectful_mobs.DisrespectfulMobs
 import dev.aaronhowser.mods.disrespectful_mobs.config.ServerConfig
 import dev.aaronhowser.mods.disrespectful_mobs.registry.ModAttachmentTypes
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.LightTexture
 import net.minecraft.client.renderer.MultiBufferSource
-import net.minecraft.client.renderer.RenderType
 import net.minecraft.client.renderer.texture.OverlayTexture
 import net.minecraft.util.Mth
 import net.minecraft.world.entity.player.Player
@@ -23,11 +21,6 @@ object PlayerMiddleFingerRenderer {
 	private const val FIRST_PERSON_PITCH_DEGREES = 17f
 	private const val FIRST_PERSON_YAW_DEGREES = 35f
 	private const val FIRST_PERSON_DISTANCE = 0.9
-
-	private val frontTexture = DisrespectfulMobs.modResource("textures/particle/middle_finger.png")
-	private val backTexture = DisrespectfulMobs.modResource("textures/particle/middle_finger_pov.png")
-	private val frontRenderType = RenderType.entityTranslucentCull(frontTexture)
-	private val backRenderType = RenderType.entityTranslucentCull(backTexture)
 
 	fun render(event: RenderLevelStageEvent) {
 		val minecraft = Minecraft.getInstance()
@@ -50,8 +43,8 @@ object PlayerMiddleFingerRenderer {
 			}
 		}
 
-		buffers.endBatch(frontRenderType)
-		buffers.endBatch(backRenderType)
+		buffers.endBatch(ModRenderTypes.MIDDLE_FINGER_FRONT)
+		buffers.endBatch(ModRenderTypes.MIDDLE_FINGER_BACK)
 	}
 
 	private fun renderFirstPerson(event: RenderLevelStageEvent, buffers: MultiBufferSource) {
@@ -107,9 +100,9 @@ object PlayerMiddleFingerRenderer {
 			poseStack.mulPose(Axis.XP.rotationDegrees(pitch))
 			poseStack.scale(size, size, size)
 
-			renderFace(poseStack.last(), buffers.getBuffer(frontRenderType))
+			renderFace(poseStack.last(), buffers.getBuffer(ModRenderTypes.MIDDLE_FINGER_FRONT))
 			poseStack.mulPose(Axis.YP.rotationDegrees(180f))
-			renderFace(poseStack.last(), buffers.getBuffer(backRenderType))
+			renderFace(poseStack.last(), buffers.getBuffer(ModRenderTypes.MIDDLE_FINGER_BACK))
 		}
 	}
 
