@@ -14,44 +14,46 @@ class MiddleFingerKeyMapping : KeyMapping(
 	Category.MISC
 ) {
 
-	private var middleFingerRequested = false
+	private var wasFlippingOff = false
 
 	override fun setDown(down: Boolean) {
 		super.setDown(down)
 
 		val minecraft = Minecraft.getInstance()
 		val player = minecraft.player
-		val middleFingerActive = down && isDown() &&
+
+		val isFlippingOff = down && isDown() &&
 				player != null && player.isAlive && !player.isSpectator &&
 				minecraft.gui.screen() == null && minecraft.gui.overlay() == null &&
 				minecraft.isWindowActive
 
-		if (middleFingerActive == middleFingerRequested) return
+		if (isFlippingOff == wasFlippingOff) return
 
 		if (player != null && minecraft.connection != null) {
-			PlayerMiddleFingerPacket(middleFingerActive).messageServer()
-			middleFingerRequested = middleFingerActive
+			PlayerMiddleFingerPacket(isFlippingOff).messageServer()
+			wasFlippingOff = isFlippingOff
 		} else {
-			middleFingerRequested = false
+			wasFlippingOff = false
 		}
 	}
 
 	fun releaseWhenUnavailable() {
-		if (!middleFingerRequested) return
+		if (!wasFlippingOff) return
 
 		val minecraft = Minecraft.getInstance()
 		val player = minecraft.player
 
-		if (player == null || !player.isAlive || player.isSpectator ||
-			minecraft.gui.overlay() != null || !minecraft.isWindowActive || !isDown()
-		) {
+		val shouldRelease = player == null || !player.isAlive || player.isSpectator ||
+				minecraft.screen != null || minecraft.overlay != null || !minecraft.isWindowActive || !isDown
+
+		if (shouldRelease) {
 			setDown(false)
 		}
 	}
 
 	fun resetOnLogout() {
 		super.setDown(false)
-		middleFingerRequested = false
+		wasFlippingOff = false
 	}
 
 }
