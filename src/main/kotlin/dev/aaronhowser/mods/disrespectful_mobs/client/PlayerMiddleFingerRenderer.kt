@@ -16,6 +16,7 @@ import net.minecraft.util.Mth
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.level.Level
 import net.minecraft.world.phys.Vec3
+import net.neoforged.neoforge.client.NeoForgeRenderTypes
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent
 
 object PlayerMiddleFingerRenderer {
@@ -38,7 +39,7 @@ object PlayerMiddleFingerRenderer {
 		val partialTick = event.partialTick.getGameTimeDeltaPartialTick(false)
 
 		val renderType = RenderType.entityTranslucent(texture, false)
-		val firstPersonRenderType = RenderType.entityTranslucent(firstPersonTexture, false)
+		val firstPersonRenderType = NeoForgeRenderTypes.getUnlitTranslucent(firstPersonTexture)
 		val buffers = minecraft.renderBuffers().bufferSource()
 
 		for (player in level.players()) {
@@ -61,7 +62,7 @@ object PlayerMiddleFingerRenderer {
 		val camera = event.camera
 		val direction = gestureDirection(FIRST_PERSON_PITCH_DEGREES, FIRST_PERSON_YAW_DEGREES, camera.xRot, camera.yRot)
 		val position = camera.position.add(direction.scale(FIRST_PERSON_DISTANCE))
-		val light = LevelRenderer.getLightColor(level, BlockPos.containing(position))
+		val light = LevelRenderer.getLightColor(level, BlockPos.containing(camera.position))
 
 		renderQuad(event.poseStack, camera, position, FIRST_PERSON_SIZE, light, buffer)
 	}
