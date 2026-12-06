@@ -58,10 +58,13 @@ object PlayerMiddleFingerRenderer {
 			val pose = poseStack.last()
 			val buffer = buffers.getBuffer(renderType)
 
-			vertex(pose, buffer, -1f, -1f, 0f, 1f, light)
-			vertex(pose, buffer, 1f, -1f, 1f, 1f, light)
-			vertex(pose, buffer, 1f, 1f, 1f, 0f, light)
-			vertex(pose, buffer, -1f, 1f, 0f, 0f, light)
+			val leftTextureU = if (firstPerson) 1f else 0f
+			val rightTextureU = 1f - leftTextureU
+
+			vertex(pose, buffer, -1f, -1f, leftTextureU, 1f, light)
+			vertex(pose, buffer, 1f, -1f, rightTextureU, 1f, light)
+			vertex(pose, buffer, 1f, 1f, rightTextureU, 0f, light)
+			vertex(pose, buffer, -1f, 1f, leftTextureU, 0f, light)
 			poseStack.popPose()
 		}
 
