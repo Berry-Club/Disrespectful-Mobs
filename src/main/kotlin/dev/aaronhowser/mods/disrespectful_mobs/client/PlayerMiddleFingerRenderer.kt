@@ -2,6 +2,7 @@ package dev.aaronhowser.mods.disrespectful_mobs.client
 
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
+import dev.aaronhowser.mods.aaron.misc.AaronDsls.withPose
 import dev.aaronhowser.mods.disrespectful_mobs.DisrespectfulMobs
 import dev.aaronhowser.mods.disrespectful_mobs.config.ServerConfig
 import dev.aaronhowser.mods.disrespectful_mobs.registry.ModAttachmentTypes
@@ -20,13 +21,16 @@ object PlayerMiddleFingerRenderer {
 
 	fun render(event: RenderLevelStageEvent) {
 		val minecraft = Minecraft.getInstance()
+
 		val viewer = minecraft.player ?: return
 		val level = minecraft.level ?: return
+
 		val camera = event.camera
 		val partialTick = event.partialTick.getGameTimeDeltaPartialTick(false)
+
 		val poseStack = event.poseStack
-		val config = ServerConfig.CONFIG
-		val size = config.particleSize.get().toFloat()
+
+		val size = ServerConfig.CONFIG.particleSize.get().toFloat()
 		val renderType = RenderType.entityTranslucent(texture, false)
 		val buffers = minecraft.renderBuffers().bufferSource()
 
@@ -35,37 +39,39 @@ object PlayerMiddleFingerRenderer {
 			if (player !== viewer && player.isInvisibleTo(viewer)) continue
 			if (player.getExistingDataOrNull(ModAttachmentTypes.IS_FLIPPING_OFF) != true) continue
 
-			val firstPerson = player === camera.entity && !camera.isDetached
-			val eyePosition = if (firstPerson) camera.position else player.getEyePosition(partialTick)
-			val pitch = if (firstPerson) camera.xRot else player.getViewXRot(partialTick)
-			val yaw = if (firstPerson) camera.yRot else player.getViewYRot(partialTick)
+			val isFirstPerson = player === camera.entity && !camera.isDetached
+
+			val eyePosition = if (isFirstPerson) camera.position else player.getEyePosition(partialTick)
+			val pitch = if (isFirstPerson) camera.xRot else player.getViewXRot(partialTick)
+			val yaw = if (isFirstPerson) camera.yRot else player.getViewYRot(partialTick)
 
 			val direction = Vec3.directionFromRotation(
-				config.particlePitchDegrees.get().toFloat(),
-				config.particleYawDegrees.get().toFloat()
+				ServerConfig.CONFIG.particlePitchDegrees.get().toFloat(),
+				ServerConfig.CONFIG.particleYawDegrees.get().toFloat()
 			)
 				.xRot(-pitch * Mth.DEG_TO_RAD)
 				.yRot(-yaw * Mth.DEG_TO_RAD)
 
-			val position = eyePosition.add(direction.scale(config.particleDistance.get()))
+			val position = eyePosition.add(direction.scale(ServerConfig.CONFIG.particleDistance.get()))
 			val light = LevelRenderer.getLightColor(level, BlockPos.containing(position))
 			val relativePosition = position.subtract(camera.position)
 
-			poseStack.pushPose()
-			poseStack.translate(relativePosition.x, relativePosition.y, relativePosition.z)
-			poseStack.mulPose(camera.rotation())
-			poseStack.scale(size, size, size)
-			val pose = poseStack.last()
-			val buffer = buffers.getBuffer(renderType)
+			poseStack.withPose {
+				poseStack.translate(relativePosition.x, relativePosition.y, relativePosition.z)
+				poseStack.mulPose(camera.rotation())
+				poseStack.scale(size, size, size)
 
-			val leftTextureU = if (firstPerson) 1f else 0f
-			val rightTextureU = 1f - leftTextureU
+				val pose = poseStack.last()
+				val buffer = buffers.getBuffer(renderType)
 
-			vertex(pose, buffer, -1f, -1f, leftTextureU, 1f, light)
-			vertex(pose, buffer, 1f, -1f, rightTextureU, 1f, light)
-			vertex(pose, buffer, 1f, 1f, rightTextureU, 0f, light)
-			vertex(pose, buffer, -1f, 1f, leftTextureU, 0f, light)
-			poseStack.popPose()
+				val leftTextureU = if (isFirstPerson) 1f else 0f
+				val rightTextureU = 1f - leftTextureU
+
+				vertex(pose, buffer, -1f, -1f, leftTextureU, 1f, light)
+				vertex(pose, buffer, 1f, -1f, rightTextureU, 1f, light)
+				vertex(pose, buffer, 1f, 1f, rightTextureU, 0f, light)
+				vertex(pose, buffer, -1f, 1f, leftTextureU, 0f, light)
+			}
 		}
 
 		buffers.endBatch(renderType)
