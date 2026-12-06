@@ -12,5 +12,6 @@
   "disrespectful_mobs.configuration.particleSize": "Particle Size",
   "disrespectful_mobs.configuration.pitchDegrees": "Pitch Offset (degrees)",
   "disrespectful_mobs.configuration.position": "Position",
-  "disrespectful_mobs.configuration.yawDegrees": "Yaw Offset (degrees)"
+  "disrespectful_mobs.configuration.yawDegrees": "Yaw Offset (degrees)",
+  "key.disrespectful_mobs.show_middle_finger": "Show Middle Finger"
 }
