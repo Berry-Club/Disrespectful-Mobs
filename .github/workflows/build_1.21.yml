@@ -1,12 +1,10 @@
-name: Java CI (Main)
+name: Java CI (1.21)
 
 on:
     push:
         branches:
-            - 'main'
+            - '1.21'
     workflow_dispatch:
-        branches:
-            - 'main'
         inputs:
             release_type:
                 description: 'Release Type'
@@ -23,6 +21,7 @@ jobs:
     build:
         runs-on: ubuntu-latest
         if: |
+            github.ref == 'refs/heads/1.21' &&
             !contains(github.event.head_commit.message, '[ci skip]')
         steps:
             - name: Checkout
