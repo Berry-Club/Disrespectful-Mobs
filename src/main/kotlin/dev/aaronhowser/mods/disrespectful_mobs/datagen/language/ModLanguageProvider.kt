@@ -10,6 +10,7 @@ class ModLanguageProvider(
 
 	override fun addTranslations() {
 		ModConfigLang.add(this)
+		add("key.disrespectful_mobs.show_middle_finger", "Show Middle Finger")
 	}
 
 }

@@ -1,6 +1,7 @@
 package dev.aaronhowser.mods.disrespectful_mobs
 
 import dev.aaronhowser.mods.disrespectful_mobs.config.ServerConfig
+import dev.aaronhowser.mods.disrespectful_mobs.registry.ModAttachmentTypes
 import dev.aaronhowser.mods.disrespectful_mobs.registry.ModParticleTypes
 import net.minecraft.resources.Identifier
 import net.neoforged.api.distmarker.Dist
@@ -22,6 +23,7 @@ class DisrespectfulMobs(
 
 	init {
 		ModParticleTypes.PARTICLE_TYPE_REGISTRY.register(modEventBus)
+		ModAttachmentTypes.ATTACHMENT_TYPE_REGISTRY.register(modEventBus)
 
 		runWhenOn(Dist.CLIENT) {
 			val screenFactory = IConfigScreenFactory { container, screen -> ConfigurationScreen(container, screen) }
