@@ -18,6 +18,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent
 object PlayerMiddleFingerRenderer {
 
 	private val texture = DisrespectfulMobs.modResource("textures/particle/middle_finger.png")
+	private val firstPersonTexture = DisrespectfulMobs.modResource("textures/particle/middle_finger_pov.png")
 
 	fun render(event: RenderLevelStageEvent) {
 		val minecraft = Minecraft.getInstance()
@@ -32,6 +33,7 @@ object PlayerMiddleFingerRenderer {
 
 		val size = ServerConfig.CONFIG.particleSize.get().toFloat()
 		val renderType = RenderType.entityTranslucent(texture, false)
+		val firstPersonRenderType = RenderType.entityTranslucent(firstPersonTexture, false)
 		val buffers = minecraft.renderBuffers().bufferSource()
 
 		for (player in level.players()) {
@@ -62,7 +64,7 @@ object PlayerMiddleFingerRenderer {
 				poseStack.scale(size, size, size)
 
 				val pose = poseStack.last()
-				val buffer = buffers.getBuffer(renderType)
+				val buffer = buffers.getBuffer(if (isFirstPerson) firstPersonRenderType else renderType)
 
 				val leftTextureU = if (isFirstPerson) 1f else 0f
 				val rightTextureU = 1f - leftTextureU
@@ -75,6 +77,7 @@ object PlayerMiddleFingerRenderer {
 		}
 
 		buffers.endBatch(renderType)
+		buffers.endBatch(firstPersonRenderType)
 	}
 
 	private fun vertex(pose: PoseStack.Pose, buffer: VertexConsumer, x: Float, y: Float, u: Float, v: Float, light: Int) {
