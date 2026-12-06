@@ -6,6 +6,7 @@ import dev.aaronhowser.mods.disrespectful_mobs.config.ServerConfig
 import dev.aaronhowser.mods.disrespectful_mobs.particle.MiddleFingerParticleOptions
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.util.Mth
 import net.minecraft.world.entity.Mob
 import net.minecraft.world.entity.ai.goal.Goal
 import net.minecraft.world.entity.ai.memory.MemoryModuleType
@@ -82,8 +83,10 @@ class FuckYouGoal(
 		}
 
 		mob.lookControl.setLookAt(watchedPlayer.x, watchedPlayer.eyeY, watchedPlayer.z)
-	}
 
+		val maximumBodyLag = mob.maxHeadYRot / 2f
+		mob.yBodyRot = Mth.rotateIfNecessary(mob.yBodyRot, mob.yHeadRot, maximumBodyLag)
+	}
 
 	private fun tickGlance(watchedPlayer: ServerPlayer): Boolean {
 		val directionToPlayer = mob.eyePosition
